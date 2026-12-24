@@ -1,0 +1,26 @@
+name: Build APK
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17'}
+      - uses: subosito/flutter-action@v2
+        with: {channel: stable}
+      - name: Build
+        run: |
+          unzip -o marmra.zip -d app
+          cd app
+          flutter create --platforms=android --org com.marmra --project-name marmra .
+          sed -i -E 's/(applicationId *=? *)"[^"]*"/\1"com.marmra.app"/' android/app/build.gradle*
+          sed -i 's/<application/<uses-permission android:name="android.permission.INTERNET"\/>\n    <application/' android/app/src/main/AndroidManifest.xml
+          sed -i 's/android:label="marmra"/android:label="Marmra"/' android/app/src/main/AndroidManifest.xml
+          sed -i 's/^  uses-material-design: true/  uses-material-design: true\n  assets:\n    - assets\//' pubspec.yaml
+          flutter pub add firebase_core firebase_auth cloud_firestore video_player shared_preferences image_picker flutter_secure_storage
+          flutter build apk --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: marmra-apk
+          path: app/build/app/outputs/flutter-apk/app-release.apk
