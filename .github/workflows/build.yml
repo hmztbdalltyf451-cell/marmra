@@ -18,7 +18,7 @@ jobs:
           sed -i 's/<application/<uses-permission android:name="android.permission.INTERNET"\/>\n    <application/' android/app/src/main/AndroidManifest.xml
           sed -i 's/android:label="marmra"/android:label="Marmra"/' android/app/src/main/AndroidManifest.xml
           sed -i 's/^  uses-material-design: true/  uses-material-design: true\n  assets:\n    - assets\//' pubspec.yaml
-          flutter pub add firebase_core firebase_auth cloud_firestore video_player shared_preferences image_picker flutter_secure_storage audioplayers
+          flutter pub add firebase_core firebase_auth cloud_firestore video_player shared_preferences image_picker flutter_secure_storage audioplayers file_selector path_provider share_plus flutter_pdfview
           mkdir -p ~/.android && cp ci/debug.keystore ~/.android/debug.keystore
           flutter build apk --release
       - uses: actions/upload-artifact@v4
